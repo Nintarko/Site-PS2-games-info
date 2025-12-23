@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayStation 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@200;400;600&family=Bebas+Neue&family=Rajdhani:wght@300;500;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/gsap@3.9.0/dist/gsap.min.js"></script>
+    <style>
+        /* Базовые настройки страницы */
+        :root {
+            --black: #0a0a0f;
+            --dark: #12121f;
+            --accent: #ff6b00;
+            --accent-glow: #ff8c42;
+            --text: #ffffff;
+            --text-secondary: #b0b0c0;
+            --gold: #ffd700;
+            --blue: #0066cc;
+            --red: #c41e3a;
+            --green: #4cd137;
+            --purple: #9c88ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            color: var(--text);
+            overflow: hidden;
+            cursor: none;
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0a0f;
+        }
+
+        /* Фон с параллакс-эффектом */
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            width: 110%;
+            height: 110%;
+            top: -5%;
+            left: -5%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            will-change: transform;
+        }
+
+        .bg-layer-1 {
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 107, 0, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 102, 204, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(26, 26, 46, 0.95) 0%, rgba(10, 10, 15, 1) 100%);
+            filter: blur(0.5px);
+        }
+
+        .bg-layer-2 {
+            background-image: 
+                linear-gradient(45deg, transparent 48%, rgba(255, 107, 0, 0.03) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(0, 102, 204, 0.03) 50%, transparent 52%);
+            background-size: 150px 150px;
+            opacity: 0.4;
+        }
+
+        .bg-layer-3 {
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+            background-size: 50px 50px, 80px 80px;
+            background-position: 0 0, 25px 25px;
+            opacity: 0.2;
+        }
+
+        /* Фоновые изображения для каждой игры - появляются при переходе на соответствующий слайд */
+        .game-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -2;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            filter: brightness(0.3) contrast(1.1);
+        }
+
+        .game-background.active {
+            opacity: 1;
+        }
+
+        /* Подключаем фоновые изображения через CSS */
+        #bg-history {
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTt0uRZHVWGyrDoEJXwZqePzMG7gdRN5Qjecg&s');
+        }
+
+        #bg-god-of-war {
+            background-image: url('https://www.cubed3.com/wp-content/uploads/2025/05/god-of-war-screenshot-art-6-e1748560532274.jpg');
+        }
+
+        #bg-gta-san-andreas {
+            background-image: url('https://wallpapercat.com/w/full/3/0/a/2152047-2694x2018-desktop-hd-gta-san-andreas-wallpaper-image.jpg');
+        }
+
+        #bg-final-fantasy {
+            background-image: url('https://preview.redd.it/i-need-this-image-of-ffx-on-4k-hd-v0-u83mwyldd3af1.png?auto=webp&s=a3e4c329b2f6056298c864b6a28910ea99667931');
+        }
+
+        #bg-jak-daxter {
+            background-image: url('https://organisednonsenseblog.wordpress.com/wp-content/uploads/2016/05/jak__daxter_4.jpg?w=772');
+        }
+
+        /* Стили для кастомного курсора */
+        .cursor {
+            position: fixed;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            pointer-events: none;
+            z-index: 10001;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease, background-color 0.2s ease;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: all 0.2s ease;
+        }
+
+        /* Шапка сайта с фиксированным позиционированием */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 0 15px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 40px 15px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .logo-icon .ps2-text {
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .logo-icon .ps-symbols {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.2;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo-icon:hover .ps2-text {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .logo-icon:hover .ps-symbols {
+            opacity: 1;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--text), var(--accent-glow));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        /* Индикатор прогресса прокрутки под шапкой */
+        .scroll-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .scroll-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-glow));
+            width: 20%;
+            transition: width 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .scroll-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+        }
+
+        .scroll-marker {
+            flex: 1;
+            height: 100%;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .scroll-marker:last-child {
+            border-right: none;
+        }
+
+        .scroll-marker::after {
+            content: attr(data-title);
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        .scroll-marker:hover::after {
+            opacity: 1;
+        }
+
+        /* Основной контейнер для горизонтальной прокрутки */
+        .horizontal-container {
+            display: flex;
+            width: 500vw;
+            height: 100vh;
+            transition: transform 1s cubic-bezier(0.33, 1, 0.68, 1);
+            will-change: transform;
+            margin-top: 89px;
+        }
+
+        /* Стили для каждой секции-слайда */
+        .section {
+            width: 100vw;
+            height: calc(100vh - 89px);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-content {
+            width: 100%;
+            max-width: 1400px;
+            height: 80vh;
+            display: flex;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Специфичные стили для секции истории PS2 */
+        #history .section-content {
+            flex-direction: row;
+        }
+
+        .history-text {
+            flex: 1;
+            opacity: 0;
+            transform: translateX(-80px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+        }
+
+        .history-text.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .history-text h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(255, 107, 0, 0.2);
+        }
+
+        .history-text h1 span {
+            background: linear-gradient(45deg, var(--accent), var(--accent-glow));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .history-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 107, 0, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .ps2-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Сетка для карточек игр - две колонки */
+        .game-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+        }
+
+        .game-left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            height: 100%;
+        }
+
+        .game-cover-section {
+            height: 350px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .game-cover-section.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .game-cover-image {
+            max-width: 90%;
+            max-height: 90%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .game-cover-section:hover .game-cover-image {
+            transform: scale(1.05);
+        }
+
+        /* Контейнер для 3D-диска с игрой */
+        .disk-container {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 
+                inset 0 0 20px rgba(0, 0, 0, 0.4),
+                0 10px 20px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateX(-50px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+        }
+
+        .disk-container.visible {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .dvd-3d-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .dvd-3d-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .game-right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            height: 100%;
+        }
+
+        .game-info {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-info.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Сетка для скриншотов игр */
+        .screenshots-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .screenshot-item {
+            height: 150px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .screenshot-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .screenshot-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+            cursor: pointer;
+        }
+
+        .screenshot-item:hover .screenshot-image {
+            transform: scale(1.08);
+        }
+
+        .screenshot-item:nth-child(1) {
+            transition-delay: 0.4s;
+        }
+
+        .screenshot-item:nth-child(2) {
+            transition-delay: 0.5s;
+        }
+
+        /* Базовые стили текста для карточек игр */
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            line-height: 1.1;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 300;
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        .game-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.2rem;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-weight: 300;
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        .game-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .feature {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+        }
+
+        .feature.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feature:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Цветовые темы для каждой игры */
+
+        /* God of War - красная тематика */
+        #god-of-war .game-title {
+            background: linear-gradient(45deg, #ff4757, #c41e3a, #ff4757);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(196, 30, 58, 0.4);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        #god-of-war .game-meta {
+            color: #ff6b8b;
+        }
+
+        #god-of-war .game-description {
+            color: #ffcccc;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 500;
+        }
+
+        #god-of-war .feature {
+            color: #ff6b8b;
+            background: rgba(196, 30, 58, 0.15);
+            border-color: rgba(196, 30, 58, 0.3);
+        }
+
+        #god-of-war .feature:hover {
+            background: rgba(196, 30, 58, 0.25);
+            border-color: #c41e3a;
+            color: #ff4757;
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.3);
+        }
+
+        #god-of-war .game-rating {
+            color: #ffd700;
+        }
+
+        #god-of-war .game-cover-section {
+            border-color: rgba(196, 30, 58, 0.3);
+            box-shadow: 0 10px 30px rgba(196, 30, 58, 0.2);
+        }
+
+        #god-of-war .screenshot-item {
+            border-color: rgba(196, 30, 58, 0.2);
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.15);
+        }
+
+        /* GTA: San Andreas - желтая/городская тема */
+        #gta-san-andreas .game-title {
+            background: linear-gradient(45deg, #fbc531, #e1b12c, #fbc531);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(251, 197, 49, 0.4);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+            font-size: 3.5rem;
+        }
+
+        #gta-san-andreas .game-meta {
+            color: #fbc531;
+        }
+
+        #gta-san-andreas .game-description {
+            color: #f5f5f5;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        #gta-san-andreas .feature {
+            color: #fbc531;
+            background: rgba(251, 197, 49, 0.15);
+            border-color: rgba(251, 197, 49, 0.3);
+        }
+
+        #gta-san-andreas .feature:hover {
+            background: rgba(251, 197, 49, 0.25);
+            border-color: #fbc531;
+            color: #ffdd59;
+            box-shadow: 0 5px 15px rgba(251, 197, 49, 0.3);
+        }
+
+        #gta-san-andreas .game-rating {
+            color: #fbc531;
+        }
+
+        #gta-san-andreas .game-cover-section {
+            border-color: rgba(251, 197, 49, 0.3);
+            box-shadow: 0 10px 30px rgba(251, 197, 49, 0.2);
+        }
+
+        #gta-san-andreas .screenshot-item {
+            border-color: rgba(251, 197, 49, 0.2);
+            box-shadow: 0 5px 15px rgba(251, 197, 49, 0.15);
+        }
+
+        /* Final Fantasy X - синяя/фэнтези тема */
+        #final-fantasy .game-title {
+            background: linear-gradient(45deg, #00a8ff, #9c88ff, #00a8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(0, 168, 255, 0.4);
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+        }
+
+        #final-fantasy .game-meta {
+            color: #81ecec;
+        }
+
+        #final-fantasy .game-description {
+            color: #a5b1c2;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        #final-fantasy .feature {
+            color: #81ecec;
+            background: rgba(0, 168, 255, 0.15);
+            border-color: rgba(0, 168, 255, 0.3);
+        }
+
+        #final-fantasy .feature:hover {
+            background: rgba(0, 168, 255, 0.25);
+            border-color: #00a8ff;
+            color: #74b9ff;
+            box-shadow: 0 5px 15px rgba(0, 168, 255, 0.3);
+        }
+
+        #final-fantasy .game-rating {
+            color: #74b9ff;
+        }
+
+        #final-fantasy .game-cover-section {
+            border-color: rgba(0, 168, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 168, 255, 0.2);
+        }
+
+        #final-fantasy .screenshot-item {
+            border-color: rgba(0, 168, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 168, 255, 0.15);
+        }
+
+        /* Jak & Daxter - зеленая/приключенческая тема */
+        #jak-daxter .game-title {
+            background: linear-gradient(45deg, #4cd137, #7bed9f, #4cd137);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 20px rgba(76, 209, 55, 0.4);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+            font-size: 3.5rem;
+        }
+
+        #jak-daxter .game-meta {
+            color: #7bed9f;
+        }
+
+        #jak-daxter .game-description {
+            color: #d1d8e0;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        #jak-daxter .feature {
+            color: #7bed9f;
+            background: rgba(76, 209, 55, 0.15);
+            border-color: rgba(76, 209, 55, 0.3);
+        }
+
+        #jak-daxter .feature:hover {
+            background: rgba(76, 209, 55, 0.25);
+            border-color: #4cd137;
+            color: #7bed9f;
+            box-shadow: 0 5px 15px rgba(76, 209, 55, 0.3);
+        }
+
+        #jak-daxter .game-rating {
+            color: #7bed9f;
+        }
+
+        #jak-daxter .game-cover-section {
+            border-color: rgba(76, 209, 55, 0.3);
+            box-shadow: 0 10px 30px rgba(76, 209, 55, 0.2);
+        }
+
+        #jak-daxter .screenshot-item {
+            border-color: rgba(76, 209, 55, 0.2);
+            box-shadow: 0 5px 15px rgba(76, 209, 55, 0.15);
+        }
+
+        /* Модальное окно для полноэкранного просмотра изображений */
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+        }
+
+        .image-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .image-modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+        }
+
+        .image-modal.active .image-modal-content {
+            transform: scale(1);
+        }
+
+        .image-modal-img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 
+                0 25px 100px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            display: block;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 107, 0, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10002;
+        }
+
+        .image-modal-close:hover {
+            background: rgba(255, 107, 0, 1);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: -40px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-family: 'Exo 2', sans-serif;
+            opacity: 0.8;
+        }
+
+        /* Скрытый контейнер для предзагрузки изображений */
+        .preload-container {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Адаптивный дизайн для разных размеров экранов */
+
+        @media (max-width: 1200px) {
+            .game-card {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .history-text h1 {
+                font-size: 3.5rem;
+            }
+            
+            .game-title {
+                font-size: 2.8rem;
+            }
+            
+            .section-content {
+                height: auto;
+                padding: 80px 0;
+            }
+            
+            .disk-container {
+                height: 200px;
+            }
+            
+            .game-cover-section {
+                height: 300px;
+            }
+            
+            .screenshot-item {
+                height: 130px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 20px 10px;
+            }
+            
+            .logo-text {
+                font-size: 20px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .history-text h1 {
+                font-size: 2.5rem;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            #gta-san-andreas .game-title,
+            #jak-daxter .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .section {
+                padding: 0 20px;
+            }
+            
+            /* На мобильных устройствах скрываем кастомный курсор */
+            body {
+                cursor: default;
+            }
+            
+            .cursor, .cursor-follower {
+                display: none;
+            }
+            
+            .scroll-marker::after {
+                display: none;
+            }
+            
+            .horizontal-container {
+                margin-top: 79px;
+            }
+            
+            .section {
+                height: calc(100vh - 79px);
+            }
+            
+            .disk-container {
+                height: 180px;
+            }
+            
+            .game-cover-section {
+                height: 200px;
+            }
+            
+            .screenshot-item {
+                height: 100px;
+            }
+            
+            .screenshots-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-info {
+                padding: 20px;
+            }
+            
+            .image-modal-close {
+                top: -40px;
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .image-caption {
+                bottom: -35px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .history-text h1 {
+                font-size: 2rem;
+            }
+            
+            .game-title {
+                font-size: 1.8rem;
+            }
+            
+            #gta-san-andreas .game-title,
+            #jak-daxter .game-title {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-content {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .disk-container {
+                height: 150px;
+            }
+            
+            .game-cover-section {
+                height: 150px;
+            }
+            
+            .screenshot-item {
+                height: 80px;
+            }
+            
+            .game-background {
+                filter: brightness(0.25) contrast(1.1);
+            }
+            
+            .image-modal-close {
+                top: -35px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            .image-caption {
+                bottom: -30px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Основной фон с параллакс-эффектом -->
+    <div class="parallax-bg" id="parallaxBg">
+        <div class="parallax-layer bg-layer-1" id="layer1"></div>
+        <div class="parallax-layer bg-layer-2" id="layer2"></div>
+        <div class="parallax-layer bg-layer-3" id="layer3"></div>
+    </div>
+
+    <!-- Фоновые изображения для каждой игры, которые меняются при переходе между слайдами -->
+    <div class="game-background active" id="bg-history"></div>
+    <div class="game-background" id="bg-god-of-war"></div>
+    <div class="game-background" id="bg-gta-san-andreas"></div>
+    <div class="game-background" id="bg-final-fantasy"></div>
+    <div class="game-background" id="bg-jak-daxter"></div>
+
+    <!-- Кастомный курсор для десктопной версии -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- Шапка с логотипом и индикатором прогресса -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" id="logo">
+                <div class="logo-icon">
+                    <span class="ps2-text">PS2</span>
+                    <div class="ps-symbols">
+                        ■<br>✕<br>◯<br>▲
+                    </div>
+                </div>
+                <div class="logo-text">PLAYSTATION 2</div>
+            </div>
+        </div>
+        <div class="scroll-track">
+            <div class="scroll-progress" id="scrollProgress"></div>
+            <div class="scroll-markers">
+                <div class="scroll-marker" data-title="История PS2" data-section="0"></div>
+                <div class="scroll-marker" data-title="God of War" data-section="1"></div>
+                <div class="scroll-marker" data-title="GTA: San Andreas" data-section="2"></div>
+                <div class="scroll-marker" data-title="Final Fantasy X" data-section="3"></div>
+                <div class="scroll-marker" data-title="Jak & Daxter" data-section="4"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер для горизонтальной прокрутки по слайдам -->
+    <div class="horizontal-container" id="horizontalContainer">
+        <!-- Слайд 1: История PlayStation 2 -->
+        <section id="history" class="section">
+            <div class="section-content">
+                <div class="history-text visible">
+                    <h1>PLAYSTATION 2</h1>
+                    <p class="history-subtitle">
+                        Легендарная консоль, изменившая индустрию видеоигр. Более 155 миллионов проданных экземпляров, 
+                        тысячи культовых игр и десятилетие абсолютного доминирования на рынке.
+                    </p>
+                    <div class="stats-grid">
+                        <div class="stat-item visible" style="transition-delay: 0.1s">
+                            <div class="stat-number">155M+</div>
+                            <div class="stat-label">Продано консолей</div>
+                        </div>
+                        <div class="stat-item visible" style="transition-delay: 0.2s">
+                            <div class="stat-number">3800+</div>
+                            <div class="stat-label">Игр в библиотеке</div>
+                        </div>
+                        <div class="stat-item visible" style="transition-delay: 0.3s">
+                            <div class="stat-number">2000</div>
+                            <div class="stat-label">Год релиза</div>
+                        </div>
+                        <div class="stat-item visible" style="transition-delay: 0.4s">
+                            <div class="stat-number">10</div>
+                            <div class="stat-label">Лет доминирования</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Слайд 2: God of War -->
+        <section id="god-of-war" class="section">
+            <div class="section-content">
+                <div class="game-card">
+                    <div class="game-left-column">
+                        <!-- Обложка игры -->
+                        <div class="game-cover-section visible">
+                            <img src="https://www.covercentury.com/covers/ps2/g/god_of_war_d.jpg" alt="God of War Cover" class="game-cover-image">
+                        </div>
+                        
+                        <!-- 3D-модель диска с игрой -->
+                        <div class="disk-container visible" id="disk-1">
+                            <div class="dvd-3d-container"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-right-column">
+                        <div class="game-info visible">
+                            <h2 class="game-title">GOD OF WAR</h2>
+                            <div class="game-meta">
+                                <span><i class="far fa-calendar"></i> 2005</span>
+                                <span>•</span>
+                                <div class="game-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>9.4/10</span>
+                                </div>
+                                <span>•</span>
+                                <span>Action / Hack and Slash</span>
+                            </div>
+                            <p class="game-description">
+                              Главный герой Кратос - спартанский воин, служащий олимпийским богам. По наставлению богини Афины, Кратос должен уничтожить текущего Бога войны Ареса, чтобы получить прощение олимпийских богов. Кратос соглашается, поскольку Арес причастен к убийству семьи главного героя. Чтобы остановить могущественного бога, Кратос отправляется в опасное путешествие, дабы заполучить легендарный ящик Пандоры.
+                            </p>
+                            
+                            <!-- Скриншоты из игры -->
+                            <div class="screenshots-section">
+                                <div class="screenshot-item visible">
+                                    <img src="https://static0.gamerantimages.com/wordpress/wp-content/uploads/2024/12/god-of-war-2005-in-game-screenshot-2.jpg?q=50&fit=contain&w=3840&h=2160&dpr=1.5" alt="God of War Screenshot 1" class="screenshot-image">
+                                </div>
+                                <div class="screenshot-item visible">
+                                    <img src="https://cdn.mobygames.com/screenshots/11654537-god-of-war-playstation-3-gow-kratos-can-attack-while-jumping-as-.jpg" alt="God of War Screenshot 2" class="screenshot-image">
+                                </div>
+                            </div>
+                            
+                            <!-- Ключевые особенности игры -->
+                            <div class="game-features">
+                                <span class="feature visible" style="transition-delay: 0.1s">Греческая мифология</span>
+                                <span class="feature visible" style="transition-delay: 0.2s">Эпические боссы</span>
+                             
+                                <span class="feature visible" style="transition-delay: 0.4s">Кинематографичность</span>
+                              
+                                <span class="feature visible" style="transition-delay: 0.6s">Атмосферные саундтреки</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Слайд 3: GTA: San Andreas -->
+        <section id="gta-san-andreas" class="section">
+            <div class="section-content">
+                <div class="game-card">
+                    <div class="game-left-column">
+                        <!-- Обложка игры -->
+                        <div class="game-cover-section">
+                            <img src="https://www.covercentury.com/covers/ps2/g/grand_theft_auto_-_san_andreas_-_ps2_dvd.jpg" alt="GTA San Andreas Cover" class="game-cover-image">
+                        </div>
+                        
+                        <!-- 3D-модель диска с игрой -->
+                        <div class="disk-container" id="disk-2">
+                            <div class="dvd-3d-container"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-right-column">
+                        <div class="game-info">
+                            <h2 class="game-title">GRAND THEFT AUTO: SAN ANDREAS</h2>
+                            <div class="game-meta">
+                                <span><i class="far fa-calendar"></i> 2004</span>
+                                <span>•</span>
+                                <div class="game-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>9.3/10</span>
+                                </div>
+                                <span>•</span>
+                                <span>Action / Adventure</span>
+                            </div>
+                            <p class="game-description">
+                               Пять лет назад Карл Джонсон бежал из Лос-Сантоса — города преступлений, наркотиков и коррупции, где даже кинозвёзды и миллионеры вынуждены любыми способами защищаться от вымогателей и бандитов.
+
+Начало 1990-х годов. Карл возвращается домой. Его мать убита, семья распалась, друзья попали в беду, а против него самого выдвинуто сфабрикованное обвинение в убийстве.
+
+                            </p>
+                            
+                            <!-- Скриншоты из игры -->
+                            <div class="screenshots-section">
+                                <div class="screenshot-item">
+                                    <img src="https://upload.wikimedia.org/wikipedia/ru/4/4e/Gta-sa-screen2.jpg" alt="GTA Screenshot 1" class="screenshot-image">
+                                </div>
+                                <div class="screenshot-item">
+                                    <img src="https://www.gtaplanet.de/images/screenshots/10001//normal_483.jpg" alt="GTA Screenshot 2" class="screenshot-image">
+                                </div>
+                            </div>
+                            
+                            <!-- Ключевые особенности игры -->
+                            <div class="game-features">
+                                <span class="feature" style="transition-delay: 0.1s">Огромный открытый мир</span>
+                                <span class="feature" style="transition-delay: 0.2s">Огромная свобода действий</span>
+                                <span class="feature" style="transition-delay: 0.3s">Культовые саундтреки</span>
+                                <span class="feature" style="transition-delay: 0.4s">Прокачка персонажа</span>
+                             
+                               
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Слайд 4: Final Fantasy X -->
+        <section id="final-fantasy" class="section">
+            <div class="section-content">
+                <div class="game-card">
+                    <div class="game-left-column">
+                        <!-- Обложка игры -->
+                        <div class="game-cover-section">
+                            <img src="https://www.covercentury.com/covers/ps2/f/Final_Fantasy_X_PAL(de)-Full.jpg" alt="Final Fantasy X Cover" class="game-cover-image">
+                        </div>
+                        
+                        <!-- 3D-модель диска с игрой -->
+                        <div class="disk-container" id="disk-3">
+                            <div class="dvd-3d-container"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-right-column">
+                        <div class="game-info">
+                            <h2 class="game-title">FINAL FANTASY X</h2>
+                            <div class="game-meta">
+                                <span><i class="far fa-calendar"></i> 2001</span>
+                                <span>•</span>
+                                <div class="game-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span>9.2/10</span>
+                                </div>
+                                <span>•</span>
+                                <span>JRPG</span>
+                            </div>
+                            <p class="game-description">
+                               События игры развиваются в мире Спира и следуют за Тидусом и Юной. Тидус — популярный игрок в блицбол в Занарканде попадает в Спиру после того, как чудовищный Син уничтожает его родный город, а старый товарищ его отца, Аурон, указывает ему путь в другой мир. Там Тидус присоединяется к призывателю Юне, которая совершает паломничество в сопровождении её хранителей, стремясь уничтожить Сина и принести Покой.
+                            </p>
+                            
+                            <!-- Скриншоты из игры -->
+                            <div class="screenshots-section">
+                                <div class="screenshot-item">
+                                    <img src="https://cdn.mobygames.com/screenshots/2407464-final-fantasy-x-playstation-2-active-environments-and-background.jpg" alt="FFX Screenshot 1" class="screenshot-image">
+                                </div>
+                                <div class="screenshot-item">
+                                    <img src="https://www.rpgfan.com/wp-content/uploads/2020/07/Final-Fantasy-X-X2-HD-Remaster-Screenshot-170.jpg" alt="FFX Screenshot 2" class="screenshot-image">
+                                </div>
+                            </div>
+                            
+                            <!-- Ключевые особенности игры -->
+                            <div class="game-features">
+                                <span class="feature" style="transition-delay: 0.1s">Глубокий эмоциональный сюжет</span>
+                                <span class="feature" style="transition-delay: 0.2s">Инновационная боевая система CTB</span>
+                                <span class="feature" style="transition-delay: 0.3s">Система прокачки "Сфера-сетка"</span>
+                                <span class="feature" style="transition-delay: 0.4s">Захватывающий мир Спира</span>
+                                <span class="feature" style="transition-delay: 0.5s">Эпический саундтрек</span>
+                                <span class="feature" style="transition-delay: 0.6s">Яркие запоминающиеся персонажи</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Слайд 5: Jak and Daxter -->
+        <section id="jak-daxter" class="section">
+            <div class="section-content">
+                <div class="game-card">
+                    <div class="game-left-column">
+                        <!-- Обложка игры -->
+                        <div class="game-cover-section">
+                            <img src="https://www.covercentury.com/covers/ps2/j/Jak_And_Daxter_The_Precursor_Legacy_PAL(de)-Full.jpg" alt="Jak and Daxter Cover" class="game-cover-image">
+                        </div>
+                        
+                        <!-- 3D-модель диска с игрой -->
+                        <div class="disk-container" id="disk-4">
+                            <div class="dvd-3d-container"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-right-column">
+                        <div class="game-info">
+                            <h2 class="game-title">JAK AND DAXTER</h2>
+                            <div class="game-meta">
+                                <span><i class="far fa-calendar"></i> 2001</span>
+                                <span>•</span>
+                                <div class="game-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span>9.0/10</span>
+                                </div>
+                                <span>•</span>
+                                <span>Platformer / Adventure</span>
+                            </div>
+                            <p class="game-description">
+                               Сюжет игры разворачивается вокруг двух друзей, Джека и Декстера. Они нарушив правила зеленого мудреца отравились на туманный остров, где узнали о планах темного мудреца Гола и его приспещницы Маи по захвату мира с помощью темного эко. Во время побега с туманного острова Декстер падает в цан с темным эко, что превращает его в отцеля — вымышленный гибрид выдры и ласка. По прибытию домой Джек и Декстер узнают, что Гол похитил всех мудрецов кроме Самоса и теперь нашим друзьям предстоит спасти не только мудрецов, но и весь мир.
+                            </p>
+                            
+                            <!-- Скриншоты из игры -->
+                            <div class="screenshots-section">
+                                <div class="screenshot-item">
+                                    <img src="https://image.api.playstation.com/cdn/UP9000/CUSA02522_00/FREE_CONTENTpla0edKmLbp6vqPuQYQP/PREVIEW_SCREENSHOT8_155489.jpg" alt="Jak Screenshot 1" class="screenshot-image">
+                                </div>
+                                <div class="screenshot-item">
+                                    <img src="https://www.classic-games.net/wp-content/uploads/2025/06/Jak-Daxter-171.jpg" alt="Jak Screenshot 2" class="screenshot-image">
+                                </div>
+                            </div>
+                            
+                            <!-- Ключевые особенности игры -->
+                            <div class="game-features">
+                                <span class="feature" style="transition-delay: 0.1s">Бесшовный открытый мир</span>
+                                <span class="feature" style="transition-delay: 0.2s">Яркие харизматичные персонажи</span>     
+                                <span class="feature" style="transition-delay: 0.5s">Разнообразный геймплей</span>
+                                <span class="feature" style="transition-delay: 0.6s">Остроумный юмор и приключения</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Модальное окно для просмотра изображений в полном размере -->
+    <div class="image-modal" id="imageModal">
+        <div class="image-modal-content">
+            <button class="image-modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <img src="" alt="" class="image-modal-img" id="modalImage">
+            <div class="image-caption" id="modalCaption"></div>
+        </div>
+    </div>
+
+    <!-- Скрытый контейнер для предзагрузки изображений, чтобы они не мигали при первой загрузке -->
+    <div class="preload-container" id="preloadContainer"></div>
+
+    <script>
+        // Основные переменные для управления интерфейсом
+        const cursor = document.getElementById('cursor');
+        const cursorFollower = document.getElementById('cursorFollower');
+        const container = document.getElementById('horizontalContainer');
+        const scrollProgress = document.getElementById('scrollProgress');
+        const scrollMarkers = document.querySelectorAll('.scroll-marker');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalCaption = document.getElementById('modalCaption');
+        const closeModal = document.getElementById('closeModal');
+        const preloadContainer = document.getElementById('preloadContainer');
+
+        // Текущий слайд и общее количество слайдов
+        let currentSlide = 0;
+        const totalSlides = 5;
+        
+        // Переменные для управления кастомным курсором
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let followerX = 0, followerY = 0;
+        
+        // Флаг для блокировки анимаций во время перехода между слайдами
+        let isAnimating = false;
+        
+        // ID фоновых изображений для каждого слайда
+        const backgroundIds = [
+            'bg-history',
+            'bg-god-of-war',
+            'bg-gta-san-andreas',
+            'bg-final-fantasy',
+            'bg-jak-daxter'
+        ];
+        
+        // Все изображения, которые нужно предзагрузить
+        const allImages = [
+            // Обложки игр
+            'https://www.covercentury.com/covers/ps2/g/god_of_war_d.jpg',
+            'https://www.covercentury.com/covers/ps2/g/grand_theft_auto_-_san_andreas_-_ps2_dvd.jpg',
+            'https://www.covercentury.com/covers/ps2/f/Final_Fantasy_X_PAL(de)-Full.jpg',
+            'https://www.covercentury.com/covers/ps2/j/Jak_And_Daxter_The_Precursor_Legacy_PAL(de)-Full.jpg',
+            
+            // Скриншоты God of War
+            'https://static0.gamerantimages.com/wordpress/wp-content/uploads/2024/12/god-of-war-2005-in-game-screenshot-2.jpg?q=50&fit=contain&w=3840&h=2160&dpr=1.5',
+            'https://cdn.mobygames.com/screenshots/11654537-god-of-war-playstation-3-gow-kratos-can-attack-while-jumping-as-.jpg',
+            
+            // Скриншоты GTA
+            'https://upload.wikimedia.org/wikipedia/ru/4/4e/Gta-sa-screen2.jpg',
+            'https://www.gtaplanet.de/images/screenshots/10001//normal_483.jpg',
+            
+            // Скриншоты Final Fantasy
+            'https://cdn.mobygames.com/screenshots/2407464-final-fantasy-x-playstation-2-active-environments-and-background.jpg',
+            'https://www.rpgfan.com/wp-content/uploads/2020/07/Final-Fantasy-X-X2-HD-Remaster-Screenshot-170.jpg',
+            
+            // Скриншоты Jak & Daxter
+            'https://image.api.playstation.com/cdn/UP9000/CUSA02522_00/FREE_CONTENTpla0edKmLbp6vqPuQYQP/PREVIEW_SCREENSHOT8_155489.jpg',
+            'https://www.classic-games.net/wp-content/uploads/2025/06/Jak-Daxter-171.jpg'
+        ];
+
+        // Предзагрузка всех изображений, чтобы не было задержек при отображении
+        function preloadImages() {
+            allImages.forEach(src => {
+                const img = new Image();
+                img.src = src;
+                img.style.display = 'none';
+                preloadContainer.appendChild(img);
+            });
+            console.log('Все изображения предзагружены');
+        }
+
+        // Открытие модального окна с изображением
+        function openImageModal(imgSrc, altText) {
+            // Устанавливаем изображение и подпись
+            modalImage.src = imgSrc;
+            modalCaption.textContent = altText || 'Изображение';
+            
+            // Показываем модальное окно с анимацией
+            imageModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Блокируем навигацию по слайдам
+            isAnimating = true;
+            
+            // Меняем вид курсора для модального окна
+            cursor.style.backgroundColor = '#4cd137';
+            cursor.style.boxShadow = '0 0 20px rgba(76, 209, 55, 0.7)';
+            cursor.style.transform = 'translate(-50%, -50%) scale(1.3)';
+            cursorFollower.style.borderColor = 'rgba(76, 209, 55, 0.5)';
+            
+            console.log('Открыто изображение:', imgSrc);
+        }
+
+        // Закрытие модального окна
+        function closeImageModal() {
+            // Скрываем модальное окно с анимацией
+            imageModal.classList.remove('active');
+            
+            // Возвращаем стандартный курсор
+            cursor.style.backgroundColor = '#ff6b00';
+            cursor.style.boxShadow = 'none';
+            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+            cursorFollower.style.borderColor = 'rgba(255, 107, 0, 0.3)';
+            
+            // Разблокируем навигацию после завершения анимации
+            setTimeout(() => {
+                document.body.style.overflow = '';
+                isAnimating = false;
+                modalImage.src = '';
+                modalCaption.textContent = '';
+            }, 400);
+        }
+
+        // Настройка обработчиков для модального окна
+        closeModal.addEventListener('click', closeImageModal);
+        
+        // Закрытие по клику на затемненную область вокруг изображения
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) {
+                closeImageModal();
+            }
+        });
+
+        // Закрытие по клавише ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && imageModal.classList.contains('active')) {
+                closeImageModal();
+            }
+        });
+
+        // Делаем все изображения кликабельными для открытия в модальном окне
+        function initClickableImages() {
+            const clickableImages = document.querySelectorAll('.game-cover-image, .screenshot-image');
+            
+            clickableImages.forEach(img => {
+                // Меняем курсор при наведении на изображение
+                img.style.cursor = 'zoom-in';
+                
+                // Открываем модальное окно при клике
+                img.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    // Получаем URL изображения без параметров масштабирования
+                    let imgSrc = this.src;
+                    if (imgSrc.includes('?')) {
+                        imgSrc = imgSrc.split('?')[0];
+                    }
+                    
+                    openImageModal(imgSrc, this.alt);
+                });
+                
+                // Эффект курсора при наведении на изображение
+                img.addEventListener('mouseenter', function() {
+                    if (cursor && window.innerWidth > 768) {
+                        cursor.style.transform = 'translate(-50%, -50%) scale(1.8)';
+                        cursor.style.backgroundColor = '#4cd137';
+                        cursor.style.boxShadow = '0 0 20px rgba(76, 209, 55, 0.7)';
+                        cursorFollower.style.borderColor = 'rgba(76, 209, 55, 0.5)';
+                    }
+                });
+                
+                img.addEventListener('mouseleave', function() {
+                    if (cursor && window.innerWidth > 768 && !imageModal.classList.contains('active')) {
+                        cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                        cursor.style.backgroundColor = '#ff6b00';
+                        cursor.style.boxShadow = 'none';
+                        cursorFollower.style.borderColor = 'rgba(255, 107, 0, 0.3)';
+                    }
+                });
+            });
+            
+            // Эффекты курсора для кнопки закрытия в модальном окне
+            closeModal.addEventListener('mouseenter', function() {
+                if (cursor && window.innerWidth > 768) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+                    cursor.style.backgroundColor = '#ff4757';
+                    cursor.style.boxShadow = '0 0 25px rgba(255, 71, 87, 0.8)';
+                    cursorFollower.style.borderColor = 'rgba(255, 71, 87, 0.5)';
+                }
+            });
+            
+            closeModal.addEventListener('mouseleave', function() {
+                if (cursor && window.innerWidth > 768 && imageModal.classList.contains('active')) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.3)';
+                    cursor.style.backgroundColor = '#4cd137';
+                    cursor.style.boxShadow = '0 0 20px rgba(76, 209, 55, 0.7)';
+                    cursorFollower.style.borderColor = 'rgba(76, 209, 55, 0.5)';
+                }
+            });
+            
+            // Эффекты курсора для фона модального окна
+            imageModal.addEventListener('mouseenter', function() {
+                if (cursor && window.innerWidth > 768 && imageModal.classList.contains('active')) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursor.style.backgroundColor = '#9c88ff';
+                    cursor.style.boxShadow = '0 0 20px rgba(156, 136, 255, 0.7)';
+                    cursorFollower.style.borderColor = 'rgba(156, 136, 255, 0.5)';
+                }
+            });
+            
+            imageModal.addEventListener('mouseleave', function() {
+                if (cursor && window.innerWidth > 768 && imageModal.classList.contains('active')) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.3)';
+                    cursor.style.backgroundColor = '#4cd137';
+                    cursor.style.boxShadow = '0 0 20px rgba(76, 209, 55, 0.7)';
+                    cursorFollower.style.borderColor = 'rgba(76, 209, 55, 0.5)';
+                }
+            });
+            
+            console.log('Кликабельные изображения инициализированы:', clickableImages.length);
+        }
+
+        // Анимация кастомного курсора
+        function updateCursor() {
+            // Плавное следование курсора за мышью
+            cursorX += (mouseX - cursorX) * 0.2;
+            cursorY += (mouseY - cursorY) * 0.2;
+            
+            followerX += (mouseX - followerX) * 0.15;
+            followerY += (mouseY - followerY) * 0.15;
+            
+            cursor.style.left = `${cursorX}px`;
+            cursor.style.top = `${cursorY}px`;
+            
+            cursorFollower.style.left = `${followerX}px`;
+            cursorFollower.style.top = `${followerY}px`;
+            
+            requestAnimationFrame(updateCursor);
+        }
+        
+        // Отслеживание движения мыши
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+        
+        // Добавляем эффекты курсора для интерактивных элементов
+        const interactiveElements = document.querySelectorAll('button, .logo, .disk-container, .feature, .stat-item, .scroll-marker, .game-cover-section, .screenshot-item');
+        
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                if (!imageModal.classList.contains('active') && window.innerWidth > 768) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursorFollower.style.transform = 'translate(-50%, -50%) scale(1.2)';
+                    cursor.style.backgroundColor = '#ff8c42';
+                    cursor.style.boxShadow = '0 0 15px rgba(255, 140, 66, 0.5)';
+                    cursorFollower.style.borderColor = 'rgba(255, 140, 66, 0.5)';
+                }
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                if (!imageModal.classList.contains('active') && window.innerWidth > 768) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursorFollower.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursor.style.backgroundColor = '#ff6b00';
+                    cursor.style.boxShadow = 'none';
+                    cursorFollower.style.borderColor = 'rgba(255, 107, 0, 0.3)';
+                }
+            });
+        });
+
+        // Параллакс-эффект для фона
+        function initParallax() {
+            const layers = [
+                document.getElementById('layer1'),
+                document.getElementById('layer2'),
+                document.getElementById('layer3')
+            ];
+            
+            const speeds = [0.05, 0.1, 0.15];
+            
+            // Двигаем слои фона в зависимости от положения мыши
+            document.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 2;
+                const y = (e.clientY / window.innerHeight - 0.5) * 2;
+                
+                layers.forEach((layer, index) => {
+                    const speed = speeds[index];
+                    layer.style.transform = `translate(${x * 30 * speed}px, ${y * 30 * speed}px)`;
+                });
+            });
+        }
+
+        // Управление горизонтальной навигацией по слайдам
+        function updateNavigation() {
+            // Обновляем индикатор прогресса
+            scrollProgress.style.width = `${(currentSlide + 1) * 20}%`;
+            
+            // Прокручиваем контейнер к нужному слайду
+            gsap.to(container, {
+                x: -currentSlide * 100 + 'vw',
+                duration: 0.8,
+                ease: "power3.inOut",
+                onStart: () => {
+                    isAnimating = true;
+                    hideCurrentElements();
+                },
+                onComplete: () => {
+                    isAnimating = false;
+                    showCurrentElements();
+                }
+            });
+        }
+        
+        // Скрываем элементы текущего слайда перед переходом
+        function hideCurrentElements() {
+            const currentSection = document.querySelectorAll('.section')[currentSlide];
+            if (!currentSection) return;
+            
+            const elements = currentSection.querySelectorAll('.visible');
+            elements.forEach(el => {
+                el.classList.remove('visible');
+            });
+        }
+        
+        // Показываем элементы нового слайда с анимацией
+        function showCurrentElements() {
+            const currentSection = document.querySelectorAll('.section')[currentSlide];
+            if (!currentSection) return;
+            
+            // Сначала меняем фоновое изображение
+            changeBackground(currentSlide);
+            
+            // Затем показываем элементы с задержкой для анимации
+            const elements = currentSection.querySelectorAll('.history-text, .ps2-photo, .stat-item, .game-cover-section, .disk-container, .game-info, .feature, .screenshot-item');
+            
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('visible');
+                }, index * 50);
+            });
+            
+            // Инициализируем кликабельные изображения для нового слайда
+            setTimeout(() => {
+                initClickableImages();
+            }, 100);
+        }
+        
+        // Смена фонового изображения при переходе между слайдами
+        function changeBackground(slideIndex) {
+            // Скрываем все фоны
+            document.querySelectorAll('.game-background').forEach(bg => {
+                bg.classList.remove('active');
+            });
+            
+            // Показываем фон для текущего слайда
+            const currentBg = document.getElementById(backgroundIds[slideIndex]);
+            if (currentBg) {
+                currentBg.classList.add('active');
+            }
+        }
+        
+        // Переход к конкретному слайду
+        function goToSlide(index) {
+            if (isAnimating || index < 0 || index >= totalSlides || imageModal.classList.contains('active')) return;
+            currentSlide = index;
+            updateNavigation();
+        }
+        
+        // Следующий слайд
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1 && !imageModal.classList.contains('active')) {
+                goToSlide(currentSlide + 1);
+            }
+        }
+        
+        // Предыдущий слайд
+        function prevSlide() {
+            if (currentSlide > 0 && !imageModal.classList.contains('active')) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+        
+        // Назначаем обработчики клика на маркеры прогресса
+        scrollMarkers.forEach((marker, index) => {
+            marker.addEventListener('click', () => goToSlide(index));
+        });
+        
+        // Прокрутка слайдов колесом мыши
+        let wheelTimeout;
+        document.addEventListener('wheel', (e) => {
+            if (isAnimating || imageModal.classList.contains('active')) return;
+            
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (e.deltaY > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }, 100);
+        }, { passive: false });
+        
+        // Управление слайдами с клавиатуры
+        document.addEventListener('keydown', (e) => {
+            // Если открыто модальное окно, реагируем только на ESC
+            if (imageModal.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeImageModal();
+                }
+                return;
+            }
+            
+            // Навигация по слайдам с помощью клавиш
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(totalSlides - 1);
+            }
+        });
+
+        // Создаем 3D-модели дисков для каждой игры
+        function init3DDisks() {
+            const texturesUrls = [
+                'https://avatars.mds.yandex.net/i?id=1d2b93a5f84726a496032673ae8e9851_l-5233058-images-thumbs&n=13',
+                'https://e.snmc.io/lk/o/x/7727471eb779cd352643e96012ab3721/5282105',
+                'https://id-test-11.slatic.net/p/1a24a732a869fd1cab0848f6a1dcb926.jpg',
+                'https://avatars.mds.yandex.net/i?id=23006580a7e87a5d8031d7cadb3d7a7911eef1a9-9066604-images-thumbs&n=13'
+            ];
+
+            // Создаем 3D-диск для каждого контейнера
+            document.querySelectorAll('.dvd-3d-container').forEach((container, index) => {
+                container.innerHTML = '';
+                
+                // Создаем сцену Three.js
+                const scene = new THREE.Scene();
+                scene.background = null;
+                
+                const camera = new THREE.PerspectiveCamera(
+                    75,
+                    container.clientWidth / container.clientHeight,
+                    0.1,
+                    1000
+                );
+                camera.position.set(0, 0, 8);
+                camera.lookAt(0, 0, 0);
+                
+                const renderer = new THREE.WebGLRenderer({ 
+                    antialias: true, 
+                    alpha: true,
+                    powerPreference: "high-performance"
+                });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                container.appendChild(renderer.domElement);
+                
+                const textureLoader = new THREE.TextureLoader();
+                textureLoader.crossOrigin = "anonymous";
+                
+                const geometry = new THREE.CylinderGeometry(3.5, 3.5, 0.2, 64);
+                
+                // Загружаем текстуру для диска
+                const texture = textureLoader.load(
+                    texturesUrls[index],
+                    () => {
+                        console.log('Текстура успешно загружена для контейнера', index);
+                    },
+                    undefined,
+                    (err) => {
+                        console.error('Ошибка загрузки текстуры:', err);
+                        createFallbackMaterial(scene, index);
+                    }
+                );
+
+                const material = new THREE.MeshStandardMaterial({
+                    map: texture,
+                    metalness: 0.5,
+                    roughness: 0.3,
+                });
+
+                const outerDisk = new THREE.Mesh(geometry, material);
+                // Вращение диска на 90 градусов вокруг оси X
+                outerDisk.rotation.x = Math.PI / 2;
+
+                const holeGeometry = new THREE.CylinderGeometry(1, 1, 0.3, 64);
+                const holeMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
+                const holeDisk = new THREE.Mesh(holeGeometry, holeMaterial);
+                holeDisk.rotation.x = Math.PI / 2;
+                holeDisk.position.z = 0.01;
+
+                const dvdDisk = new THREE.Group();
+                dvdDisk.add(outerDisk);
+                dvdDisk.add(holeDisk);
+                scene.add(dvdDisk);
+
+                // Добавляем освещение
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 10);
+                scene.add(directionalLight);
+
+                const ambientLight = new THREE.AmbientLight(0x404040);
+                scene.add(ambientLight);
+
+                // Параметры для вращения диска
+                let autoRotate = true;
+                let rotationSpeed = 0.01;
+                let isDragging = false;
+                let previousMousePosition = { x: 0, y: 0 };
+                let targetRotation = { x: 0, y: 0 };
+                let currentRotation = { x: 0, y: 0 };
+
+                // Анимация вращения диска
+                function animate() {
+                    requestAnimationFrame(animate);
+                    
+                    // Автоматическое вращение, если не перетаскиваем мышкой
+                    if (!isDragging && autoRotate) {
+                        targetRotation.x += rotationSpeed; // Вращение вокруг горизонтальной оси X
+                    }
+                    
+                    // Плавная интерполяция к целевому вращению
+                    currentRotation.x += (targetRotation.x - currentRotation.x) * 0.05;
+                    currentRotation.y += (targetRotation.y - currentRotation.y) * 0.05;
+                    
+                    // Применяем вращение к диску
+                    dvdDisk.rotation.x = Math.PI / 2 + currentRotation.x; // Основное вращение вокруг X
+                    dvdDisk.rotation.y = currentRotation.y; // Небольшой наклон вокруг Y
+                    
+                    renderer.render(scene, camera);
+                }
+                animate();
+
+                // Обработчики для перетаскивания диска мышкой
+                container.addEventListener('mousedown', (e) => {
+                    if (imageModal.classList.contains('active')) return;
+                    isDragging = true;
+                    autoRotate = false;
+                    previousMousePosition.x = e.clientX;
+                    previousMousePosition.y = e.clientY;
+                    container.style.cursor = 'grabbing';
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    
+                    const deltaX = e.clientX - previousMousePosition.x;
+                    const deltaY = e.clientY - previousMousePosition.y;
+                    
+                    // Вращаем диск в зависимости от движения мыши
+                    targetRotation.x += deltaX * 0.01; // Горизонтальное движение мыши вращает диск вокруг X
+                    targetRotation.y += deltaY * 0.005; // Вертикальное движение наклоняет диск вокруг Y
+                    
+                    // Ограничиваем наклон диска, чтобы не переворачивался
+                    targetRotation.y = Math.max(-0.5, Math.min(0.5, targetRotation.y));
+                    
+                    previousMousePosition.x = e.clientX;
+                    previousMousePosition.y = e.clientY;
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (isDragging) {
+                        isDragging = false;
+                        autoRotate = true;
+                        container.style.cursor = 'grab';
+                    }
+                });
+
+                // Эффекты курсора при наведении на диск
+                container.addEventListener('mouseenter', () => {
+                    if (!imageModal.classList.contains('active')) {
+                        container.style.cursor = 'grab';
+                        rotationSpeed = 0.02; // Увеличиваем скорость вращения при наведении
+                    }
+                });
+
+                container.addEventListener('mouseleave', () => {
+                    container.style.cursor = 'default';
+                    rotationSpeed = 0.01; // Возвращаем нормальную скорость
+                    if (!isDragging) autoRotate = true;
+                });
+
+                // Обработка изменения размера окна
+                window.addEventListener('resize', () => {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                });
+
+                // Создание запасного материала, если не удалось загрузить текстуру
+                function createFallbackMaterial(scene, index) {
+                    const colors = [0xc41e3a, 0xfbc531, 0x00a8ff, 0x4cd137];
+                    const fallbackMaterial = new THREE.MeshStandardMaterial({
+                        color: colors[index],
+                        metalness: 0.3,
+                        roughness: 0.4,
+                    });
+                    
+                    if (outerDisk && outerDisk.material) {
+                        outerDisk.material = fallbackMaterial;
+                        outerDisk.material.needsUpdate = true;
+                    }
+                }
+            });
+        }
+
+        // Инициализация всего при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            // Предзагружаем изображения
+            preloadImages();
+            
+            // Инициализируем кастомный курсор
+            updateCursor();
+            
+            // Инициализируем параллакс-эффект
+            initParallax();
+            
+            // Создаем 3D-диски
+            init3DDisks();
+            
+            // Делаем изображения кликабельными
+            initClickableImages();
+            
+            // Анимация логотипа при наведении
+            const logoIcon = document.querySelector('.logo-icon');
+            const psSymbols = document.querySelector('.ps-symbols');
+            const ps2Text = document.querySelector('.ps2-text');
+            
+            logoIcon.addEventListener('mouseenter', () => {
+                gsap.to(psSymbols, { 
+                    opacity: 1, 
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+                gsap.to(ps2Text, { 
+                    opacity: 0, 
+                    scale: 0.8,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+            
+            logoIcon.addEventListener('mouseleave', () => {
+                gsap.to(psSymbols, { 
+                    opacity: 0, 
+                    duration: 0.3,
+                    ease: "power2.in"
+                });
+                gsap.to(ps2Text, { 
+                    opacity: 1, 
+                    scale: 1,
+                    duration: 0.3,
+                    ease: "power2.in"
+                });
+            });
+            
+            // На мобильных устройствах скрываем кастомный курсор
+            if (window.innerWidth <= 768) {
+                cursor.style.display = 'none';
+                cursorFollower.style.display = 'none';
+            }
+            
+            // Показ элементов первого слайда
+            showCurrentElements();
+            
+            console.log('Инициализация завершена успешно');
+        });
+        
+        // Адаптация при изменении размера окна
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 768) {
+                cursor.style.display = 'none';
+                cursorFollower.style.display = 'none';
+            } else {
+                cursor.style.display = 'block';
+                cursorFollower.style.display = 'block';
+            }
+            
+            // Переинициализируем кликабельные изображения при изменении размера
+            initClickableImages();
+        });
+    </script>
+</body>
+</html>
